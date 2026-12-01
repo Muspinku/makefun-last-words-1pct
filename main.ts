@@ -9,22 +9,25 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// The entry (revision 1): the phone's deathbed confession, sharpened.
+// The entry (revision 2): the phone's deathbed confession in one sentence.
 // "in your hand" makes the confession concrete and addresses the owner
 // directly - the phone's last words to the person holding it as it dies.
 // The twist flips the tired "beg the charger" move: the phone never
 // needed the charger at all, it faked the dying battery for affection.
-const ENTRY = "At 1%, I confess: I never needed the charger. I just liked being held in your hand.";
+const ENTRY = "At 1%, I confess: I never needed the charger - I just liked being held in your hand.";
 
 // Guard the gate: the entry must stay inside its character cap and stay
-// a single line, since the judge reads exactly one line. Also reject any
-// hidden control character (other than none allowed here) so nothing
-// invisible can sneak into the judged text.
+// a single line, since the judge reads exactly one line. Also reject every
+// hidden control character, no exceptions, so nothing invisible can sneak
+// into the judged text.
 if (ENTRY.length < 1 || ENTRY.length > 200 || !ENTRY.trim() || ENTRY.includes('\n')) {
   throw new Error(`entry is ${ENTRY.length} characters, cap is 200`);
 }
 if (/[\u0000-\u001F\u007F]/.test(ENTRY)) {
   throw new Error('entry contains a control character');
+}
+if (ENTRY !== ENTRY.trim() || /  /.test(ENTRY)) {
+  throw new Error('entry has leading/trailing whitespace or double spaces');
 }
 const entryBytes = Buffer.byteLength(ENTRY, 'utf8');
 if (entryBytes !== ENTRY.length) {
